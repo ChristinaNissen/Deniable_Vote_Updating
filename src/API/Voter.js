@@ -1,7 +1,7 @@
 import Parse from "parse";
 
 
-export async function addVoter(ID, password, regular, thematic, taskAnswer = "") {
+export async function addVoter(ID, password, regular, taskAnswer = "") {
   if (!ID || !password) {
     throw new Error("ID and password are required");
   }
@@ -9,15 +9,15 @@ export async function addVoter(ID, password, regular, thematic, taskAnswer = "")
   let user = new Parse.User();
   user.set("username", ID);
   user.set("password", password);
-  user.set("regular", regular);
-  user.set("thematic", thematic);
+  user.set("regular", "");
   user.set("regularPasswordAttempts", []);
-  user.set("thematicPasswordAttempts", []);
+  user.set("studyUserID", "");
+   user.set("studyUserIDAttempts", []);
   user.set("Candidate", "");
   user.set("TaskAnswer", taskAnswer);
   user.set("HowToVoteVideoClickCount", 0);
   user.set("CoercionVideoClickCount", 0);
-  user.set("savedRegularPassword", "No");
+  user.set("savedCredentials", "No");
   user.set("downloadVotingInstructions", "No");
   try {
     await user.signUp();
@@ -29,18 +29,18 @@ export async function addVoter(ID, password, regular, thematic, taskAnswer = "")
   }
 }
 
-export async function markRegularPasswordAsSaved() {
+export async function markCredentialsSaved() {
   const user = getCurrentUser();
   if (!user) {
     throw new Error("No user is currently logged in");
   }
 
   try {
-    user.set("savedRegularPassword", "Yes");
+    user.set("savedCredentials", "Yes");
     await user.save();
     return true;
   } catch (error) {
-    console.error("Error setting savedRegularPassword to Yes:", error);
+    console.error("Error setting savedCredentials to Yes:", error);
     throw error;
   }
 }
@@ -107,9 +107,6 @@ export async function loginVoter(ID, password) {
     await Parse.User.logOut();
     const user = await Parse.User.logIn(ID, password);
     console.log("Login successful:", user);
-    const startTime = new Date().toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' });
-    user.set("StartTimeSecondPhase", startTime);
-    await user.save();
     return user;
   } catch (err) {
     console.error("loginVoter error:", err, err.name, err.message, err.code);
@@ -192,24 +189,6 @@ export async function getRegular() {
   }
 }
 
-export async function getThematic() {
-  const user = getCurrentUser();
-  if (!user) {
-    console.log("No logged-in user found");
-    return null;
-  }
-
-  try {
-    await user.fetch();
-    const thematicValue = user.get("thematic");
-    console.log("getThematic() value from database:", thematicValue);
-    return thematicValue;
-  } catch (error) {
-    console.log("Error retrieving thematic password value: " + error);
-    return null;
-  }
-}
-
 export async function saveRegularCheckFromInput(enteredRegular) {
   const user = getCurrentUser();
   if (!user) {
@@ -226,20 +205,42 @@ export async function saveRegularCheckFromInput(enteredRegular) {
   return regularMatches;
 }
 
-export async function saveThematicCheckFromInput(enteredThematic) {
+function normalizeCredentialInput(value, labelPrefixPattern) {
+  return String(value || "")
+    .replace(/\r?\n/g, "")
+    .replace(labelPrefixPattern, "")
+    .trim();
+}
+
+export async function validateVotingCredentials(enteredStudyUserID, enteredRegular) {
   const user = getCurrentUser();
   if (!user) {
     throw new Error("No user is currently logged in");
   }
 
-  const thematicValue = await getThematic();
-  const thematicMatches = enteredThematic === thematicValue;
+  await user.fetch();
 
-  user.set("thematicCheck", thematicMatches);
+  const storedStudyUserID = normalizeCredentialInput(user.get("studyUserID"), /^user\s*id\s*:\s*/i);
+  const storedRegular = normalizeCredentialInput(user.get("regular"), /^password\s*:\s*/i);
+
+  if (!storedStudyUserID || !storedRegular) {
+    throw new Error("Stored study credentials are missing for this user. Please restart from Study Info 1.");
+  }
+
+  const normalizedStudyUserID = normalizeCredentialInput(enteredStudyUserID, /^user\s*id\s*:\s*/i);
+  const normalizedRegular = normalizeCredentialInput(enteredRegular, /^password\s*:\s*/i);
+
+  const studyUserIDMatches = normalizedStudyUserID === storedStudyUserID;
+  const regularMatches = normalizedRegular === storedRegular;
+
+  user.set("studyUserIDCheck", studyUserIDMatches);
+  user.set("regularCheck", regularMatches);
   await user.save();
-  console.log("saveThematicCheckFromInput result:", { thematicMatches, enteredThematic, thematicValue });
 
-  return thematicMatches;
+  return {
+    studyUserIDMatches,
+    regularMatches,
+  };
 }
 
 
@@ -260,6 +261,39 @@ export async function incrementHelpVisitCounter() {
     throw error;
   }
 }
+
+
+export async function setStartTimeFirstPhase() {
+  const user = Parse.User.current();
+  if (!user) {
+    throw new Error("No user is currently logged in");
+  }
+  try {
+    user.set("StartTimeFirstPhase", new Date().toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' }));
+    await user.save();
+    return true;
+  } catch (error) {
+    console.error("Error setting StartTimeFirstPhase:", error);
+    throw error;
+  }
+}
+
+export async function setStartTimeSecondPhase() {
+  const user = Parse.User.current();
+  if (!user) {
+    throw new Error("No user is currently logged in");
+  }
+  try {
+    user.set("StartTimeSecondPhase", new Date().toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' }));
+    await user.save();
+    return true;
+  } catch (error) {
+    console.error("Error setting StartTimeSecondPhase:", error);
+    throw error;
+  }
+}
+
+
 
 // Set Session_End to current date for the current user
 export async function setSessionEnd() {
@@ -310,8 +344,9 @@ export async function setEndTimeSecondPhase() {
 }
 
 
-// Save failed regular password attempt to user object
-export async function saveFailedRegularPasswordAttempt(enteredPassword) {
+
+
+export async function saveFailedCredentialAttempt(enteredStudyUserID, enteredRegular) {
   try {
     const user = getCurrentUser();
     if (!user) {
@@ -319,20 +354,22 @@ export async function saveFailedRegularPasswordAttempt(enteredPassword) {
       return;
     }
 
-    // Get existing attempts and add the new one
+    const normalizedStudyUserID = normalizeCredentialInput(enteredStudyUserID, /^user\s*id\s*:\s*/i);
+    const normalizedRegular = normalizeCredentialInput(enteredRegular, /^password\s*:\s*/i);
+    const combinedAttempt = `${normalizedStudyUserID};${normalizedRegular}`;
+
     const existingAttempts = user.get("regularPasswordAttempts") || [];
-    existingAttempts.push(enteredPassword);
+    existingAttempts.push(combinedAttempt);
     user.set("regularPasswordAttempts", existingAttempts);
 
     await user.save();
-    console.log("Saved failed regular password attempt");
+    console.log("Saved failed credential attempt:", combinedAttempt);
   } catch (error) {
-    console.error("Error saving failed regular password attempt:", error);
+    console.error("Error saving failed credential attempt:", error);
   }
 }
 
-// Save failed thematic password attempt to user object
-export async function saveFailedThematicPasswordAttempt(correctRegularPassword, enteredPassword) {
+export async function saveFailedCredentialAttempt2(enteredStudyUserID, enteredRegular) {
   try {
     const user = getCurrentUser();
     if (!user) {
@@ -340,17 +377,22 @@ export async function saveFailedThematicPasswordAttempt(correctRegularPassword, 
       return;
     }
 
-    // Get existing attempts and add the new one
-    const existingAttempts = user.get("thematicPasswordAttempts") || [];
-    existingAttempts.push(enteredPassword);
-    user.set("thematicPasswordAttempts", existingAttempts);
+    const normalizedStudyUserID = normalizeCredentialInput(enteredStudyUserID, /^user\s*id\s*:\s*/i);
+    const normalizedRegular = normalizeCredentialInput(enteredRegular, /^password\s*:\s*/i);
+    const combinedAttempt = `${normalizedStudyUserID};${normalizedRegular}`;
+
+    const existingAttempts = user.get("regularPasswordAttempts2") || [];
+    existingAttempts.push(combinedAttempt);
+    user.set("regularPasswordAttempts2", existingAttempts);
 
     await user.save();
-    console.log("Saved failed thematic password attempt");
+    console.log("Saved failed credential attempt:", combinedAttempt);
   } catch (error) {
-    console.error("Error saving failed thematic password attempt:", error);
+    console.error("Error saving failed credential attempt:", error);
   }
 }
+
+
 
 
 

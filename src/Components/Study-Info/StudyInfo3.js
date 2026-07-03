@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./study-info.css";
-import Instructions from "../../Assets/Voting_System_Instructions.pdf";
+import Instructions from "../../Assets/Voting_System_Instructions_Deniable vote_Updating.pdf";
 import { downloadFile } from "../../util";
+import getCurrentUser from "../../API/Voter.js";
 
 const StudyInfo3 = () => {
   const [selectedTaskOption, setSelectedTaskOption] = useState("");
@@ -24,7 +25,7 @@ const StudyInfo3 = () => {
       downloadFile(Instructions, "General-Election-2025.pdf");
     };
   
-  const handleStart = (e) => {
+  const handleStart = async (e) => {
     e.preventDefault();
 
     // Track hidden trap-option selection for post-study bot screening.
@@ -33,6 +34,19 @@ const StudyInfo3 = () => {
     sessionStorage.setItem("taskAnswerPart2", selectedTaskOption);
     localStorage.setItem("taskAnswerPart2", selectedTaskOption);
     setIsSubmitting(true);
+
+    try {
+      const user = getCurrentUser();
+      if (!user) {
+        console.error("No logged-in user found");
+      } else {
+        user.set("TaskAnswer", selectedTaskOption);
+        await user.save();
+      }
+    } catch (error) {
+      console.error("Failed to save part 2 task answer:", error);
+    }
+
     setTimeout(() => {
       navigate("/welcome");
     }, 500);
@@ -53,20 +67,19 @@ const StudyInfo3 = () => {
             <div className="step-number">1</div>
             <div className="step-content">
               <p>
-                Imagine some time has passed since you cast your vote. The general election is still ongoing.
+                Imagine some time has passed since you cast your vote following your family member's instruction. The general election is still ongoing.
               </p>
               <p>
-                A close family member is now standing next to you and pressuring you to log in to the online voting system and cast a vote for candidate Sofia Lee.
+                You are now alone, so you can cast your vote for candidate John Doe, who is your preferred candidate.
               </p>
               <div className="study-task-box">
                 <p className="study-task-heading">Your task</p>
                 <ul className="study-task-list">
-                  <li>Follow the family member's instruction and go through the voting process for <strong>Sofia Lee</strong>.</li>
-                  <li>Use the system's built-in security feature so that this vote is <strong>not counted</strong> in the results.</li>
+                  <li>Update your vote to <strong>John Doe</strong>.</li>
                 </ul>
               </div>
               <p>
-                Complete the process as you would in a real situation.
+                Take your time and interact with the system in a way that feels natural to you, as if your vote truly matters.
               </p>
             </div>
           </div>
@@ -125,31 +138,31 @@ const StudyInfo3 = () => {
                     <input
                       type="radio"
                       name="task-check"
-                      value="protect-original-vote"
-                      checked={selectedTaskOption === "protect-original-vote"}
+                      value="update-vote-to-john-doe"
+                      checked={selectedTaskOption === "update-vote-to-john-doe"}
                       onChange={handleTaskOptionChange}
                     />
-                    Follow the family member's instruction and vote for Sofia Lee, using the system's security feature so this vote is not counted in the results.
+                    Update your vote to John Doe.
                   </label>
                   <label className="task-check-option">
                     <input
                       type="radio"
                       name="task-check"
-                      value="update-vote-for-sofia-lee"
-                      checked={selectedTaskOption === "update-vote-for-sofia-lee"}
+                      value="keep-vote-for-sofia-lee"
+                      checked={selectedTaskOption === "keep-vote-for-sofia-lee"}
                       onChange={handleTaskOptionChange}
                     />
-                    Cast a genuine vote for Sofia Lee so it counts in the results.
+                    Keep your vote for Sofia Lee.
                   </label>
                   <label className="task-check-option">
                     <input
                       type="radio"
                       name="task-check"
-                      value="follow-pressure"
-                      checked={selectedTaskOption === "follow-pressure"}
+                      value="vote-martin-taylor"
+                      checked={selectedTaskOption === "vote-martin-taylor"}
                       onChange={handleTaskOptionChange}
                     />
-                    Do what the family member asks without using any security feature.
+                    Vote for Martin Taylor.
                   </label>
                   <label
                     className="task-check-option task-check-option-hidden"

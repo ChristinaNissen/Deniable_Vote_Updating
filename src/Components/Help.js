@@ -55,8 +55,7 @@ const helpSections = [
               To vote online, follow the on-screen instructions. The process consists of the following steps:
             </p>
             <ol className="list-decimal pl-6 space-y-1">
-              <li>Login to the voting system by entering your regular password and thematic password.
-                  For security reasons, you should not save your thematic password, as the system is designed so that no proof of your vote can be created.
+              <li>Login to the voting system by entering your credentials.
               </li>
               <li>
                 Cast your vote by choosing your preferred candidate and submitting your ballot.
@@ -99,6 +98,36 @@ const helpSections = [
     ],
   },
   {
+    title: "Revoting",
+    items: [
+      {
+        id: "revoting",
+        title: "How does revoting work?",
+        content: (
+          <div className="space-y-2">
+            <p>
+              The online voting system allows you to recast your vote as many times as you wish until the election closes.
+            </p>
+            <p>
+              Only your last valid online vote will count. If you also vote in person, your in-person vote takes precedence.
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: "revote-physical",
+        title: "Can I change my vote if I already voted in person?",
+        content: (
+          <div className="space-y-2">
+            <p>
+              No. Physical votes are final and cannot be changed. If you vote both digitally and physically, only your in-person vote will be counted.
+            </p>
+          </div>
+        ),
+      }
+    ],
+  },
+  {
     title: "Anti-Coercion Measures",
     items: [
       {
@@ -128,18 +157,14 @@ const helpSections = [
         content: (
           <div className="space-y-2">
             <p>
-              If someone is pressuring or forcing you to vote in a certain way, you can protect your vote using the system’s anti-coercion feature:
+              If someone is pressuring or forcing you to vote in a certain way, you can protect your final choice by using the re-vote option:
             </p>
             <ul className="list-disc pl-6 space-y-1">
               <li>
-                <strong>Use another word from the same theme:</strong> Enter your regular password as normal, but replace your thematic password with another word from the same theme. For example, "purple" instead of "blue" if your theme is colours. The system will silently register the coercion and discard the vote. No error message will appear and the login will look completely successful, so you can cast the vote as instructed.
-
-                <div className="coercion-important-note">
-                  <strong>Important:</strong> Do not write the thematic password down or save it anywhere, as it can weaken the protection against coercion. If you enter a word outside the theme, a visible error message will appear and may alert the coercer that you are trying to deceive them.
-                </div>
+                <strong>Follow the coercer's instructions:</strong> You can complete a vote as instructed while you are under pressure.
               </li>
               <li>
-                <strong>Vote again later in private:</strong> Once you are alone, log in using your true regular and thematic passwords to cast your real vote.
+                <strong>Vote again later:</strong> When you are safe and alone, log back in and cast your true vote. This vote will override your earlier coerced vote and will be the one that counts. You can update your online vote as many times as you want until the end of the voting period.
               </li>
               <li>
                 <strong>Vote in person:</strong> You can choose to vote at a physical polling station, where privacy is guaranteed. Physical votes are final and always take precedence over online votes.

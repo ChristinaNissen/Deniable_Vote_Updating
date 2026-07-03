@@ -62,6 +62,7 @@
 }
 
 .login-input {
+  width: 100%;
   padding: 10px 12px;
   border: 0.5px solid #888; /* Subtle dark grey */
   border-radius: 8px;
@@ -921,6 +922,38 @@
   gap: 16px;
   justify-content: center;
   margin-top: 16px;
+}
+
+/* Keep login submit button aligned with inputs on responsive layouts */
+.welcome-main.login-main .login-form .button-login {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 10px;
+  margin-left: 0;
+  margin-right: 0;
+  display: block;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .welcome-main.login-main .login-form .button-login {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    line-height: 1.1;
+  }
+}
+
+@media (max-width: 420px) {
+  .welcome-main.login-main .login-form .button-login {
+    font-size: 1rem;
+    min-height: 46px;
+  }
 }
 
 @media (max-width: 600px) {

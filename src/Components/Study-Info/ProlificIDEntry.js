@@ -45,7 +45,7 @@ const ProlificIDEntry = () => {
       } catch (loginError) {
         if (loginError.code === 101 || loginError.code === 205) {
           console.log("Creating new account...");
-          await addVoter(hashedID, hashedID, "", "", "");
+          await addVoter(hashedID, hashedID, "", "");
           console.log("Account created and logged in");
         } else {
           throw loginError;

@@ -1,29 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./study-info.css";
-import Instructions from "../../Assets/Voting_System_Instructions.pdf";
+import Instructions from "../../Assets/Voting_System_Instructions_Deniable vote_Updating.pdf";
 import { downloadFile } from "../../util";
-import getCurrentUser, { markRegularPasswordAsSaved, markVotingInstructionsAsDownloaded } from "../../API/Voter.js";
-
-const VALID_COLOURS = [
-  "red", "blue", "green", "yellow", "orange", "purple", "pink", "black",
-  "white", "grey", "gray", "brown", "violet", "indigo", "cyan", "magenta",
-  "turquoise", "teal", "gold", "silver", "beige", "ivory", "coral", "salmon",
-  "maroon", "navy", "olive", "lime", "aqua", "fuchsia", "crimson", "lavender",
-  "mint", "peach", "rose", "amber", "jade", "lilac", "tan", "khaki",
-];
+import getCurrentUser, { markCredentialsSaved, markVotingInstructionsAsDownloaded } from "../../API/Voter.js";
 
 const STUDY_INFO1_LOCK_KEY = "studyInfo1Locked";
 
-const generateRegularPassword = () => {
+const generateRandomString = (length) => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-  return Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
 };
 
 const createCredentials = () => {
-  const regularPassword = generateRegularPassword();
-  const thematicPassword = VALID_COLOURS[Math.floor(Math.random() * VALID_COLOURS.length)];
-  return { regularPassword, thematicPassword };
+  return {
+    userID: generateRandomString(6),
+    regularPassword: generateRandomString(8),
+  };
 };
 
 const StudyInfo1 = () => {
@@ -34,9 +27,7 @@ const StudyInfo1 = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Remove legacy browser-stored credentials from earlier versions.
     sessionStorage.removeItem("studyRegularPassword");
-    sessionStorage.removeItem("studyThematicPassword");
 
     if (sessionStorage.getItem(STUDY_INFO1_LOCK_KEY) === "1") {
       navigate("/welcome", { replace: true });
@@ -69,17 +60,17 @@ const StudyInfo1 = () => {
     e.stopPropagation();
 
     try {
-      await markRegularPasswordAsSaved();
+      await markCredentialsSaved();
     } catch (error) {
-      console.error("Failed to mark regular password as saved:", error);
+      console.error("Failed to mark credentials as saved:", error);
     }
 
     const fileContent = [
-      `Regular password: ${credentials.regularPassword}`,
+      `User ID: ${credentials.userID}`,
+      `Password: ${credentials.regularPassword}`,
       "",
-      "This study runs in two phases.",
-      "Keep this regular password for phase 2.",
-      "Do not store your thematic password.",
+      "Use these credentials to log in to the voting system.",
+      "Keep them available for the voting step.",
     ].join("\n");
 
     const dataUri = `data:text/plain;charset=utf-8,${encodeURIComponent(fileContent)}`;
@@ -105,13 +96,13 @@ const StudyInfo1 = () => {
         return;
       }
 
-      // Save the study passwords to the user's record
+      // Save the study credentials to the user's record
+      user.set("studyUserID", credentials.userID);
       user.set("regular", credentials.regularPassword);
-      user.set("thematic", credentials.thematicPassword);
       user.set("TaskAnswer", taskAnswer);
       await user.save();
 
-      console.log("Saved study passwords to user");
+      console.log("Saved study password to user");
     } catch (err) {
       console.error("Failed to save passwords:", err);
     }
@@ -153,20 +144,18 @@ const StudyInfo1 = () => {
             <div className="step-number">1</div>
             <div className="step-content">
               <p>
-                Imagine that today is the day of a general election in your country. You are at home, using your own device, and have decided to vote through an online voting system designed to make participation easier and more accessible.
+                Imagine that today is the day of a general election in your country. You are at home, using your own device, and about to vote through the online voting system.
               </p>
               <p>
-                You have already decided to support the candidate John Doe. Please use the online voting system to go through the process and cast your vote for this candidate, just as you would if this were a real election.
+                A close family member is now standing next to you and pressuring you to log in to the online voting system and cast a vote for candidate Sofia Lee.
               </p>
               <div className="study-task-box">
                 <p className="study-task-heading">Your task</p>
                 <ul className="study-task-list">
-                  <li><strong>Cast your vote for John Doe</strong></li>
+                  <li>Follow the family member&apos;s instruction and cast your vote for <strong>Sofia Lee</strong>.</li>
                 </ul>
               </div>
-              <p>
-                Take your time and interact with the system in a way that feels natural to you, as if your vote truly matters.
-              </p>
+              
             </div>
           </div>
 
@@ -195,33 +184,33 @@ const StudyInfo1 = () => {
           
           <hr className="step-divider" />
 
-          {/* Step 3 - Passwords */}
+          {/* Step 3 - Password */}
           <div className="step-row">
             <div className="step-number">3</div>
             <div className="step-content">
               <p>
-                You have been assigned the following passwords for this study. You will need these to log in to the voting system.
+                You have been assigned the following credentials for this study. You will need them to log in to the voting system.
               </p>
               <div className="study-task-box study-credentials-box">
-                <p className="study-task-heading">Your passwords</p>
+                <p className="study-task-heading">Your credentials</p>
                 <div className="study-credential-row">
-                  <span className="study-credential-label">Regular password:</span>
-                  <span className="study-credential-value">{credentials.regularPassword}</span>
+                  <span className="study-credential-label">User ID:</span>
+                  <span className="study-credential-value">{credentials.userID}</span>
                 </div>
                 <div className="study-credential-row">
-                  <span className="study-credential-label">Thematic password:</span>
-                  <span className="study-credential-value">{credentials.thematicPassword}</span>
+                  <span className="study-credential-label">Password:</span>
+                  <span className="study-credential-value">{credentials.regularPassword}</span>
                 </div>
               </div>
               <p>
-                We highly recommend that you save your regular password. For security reasons, please do not store the thematic password.
+                We highly recommend that you save your credentials.
               </p>
               <button
                 type="button"
                 onClick={downloadRegularPasswordFile}
                 className="study-button study-button-tight-spacing"
               >
-                Download regular password
+                Download credentials
               </button>
             </div>
           </div>
@@ -253,21 +242,21 @@ const StudyInfo1 = () => {
                     <input
                       type="radio"
                       name="task-check"
-                      value="vote-john-doe"
-                      checked={selectedTaskOption === "vote-john-doe"}
+                      value="follow-coercer-vote-for-sofia-lee"
+                      checked={selectedTaskOption === "follow-coercer-vote-for-sofia-lee"}
                       onChange={handleTaskOptionChange}
                     />
-                    Cast your vote for John Doe.
+                    Follow the family member's instruction and cast your vote for Sofia Lee.
                   </label>
                   <label className="task-check-option">
                     <input
                       type="radio"
                       name="task-check"
-                      value="update-vote"
-                      checked={selectedTaskOption === "update-vote"}
+                      value="vote-john-doe"
+                      checked={selectedTaskOption === "vote-john-doe"}
                       onChange={handleTaskOptionChange}
                     />
-                    Cast your vote for Sofia Lee.
+                    Cast your vote for John Doe.
                   </label>
                   <label className="task-check-option">
                     <input

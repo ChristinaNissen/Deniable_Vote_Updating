@@ -10,7 +10,6 @@ import Confirmation from './Components/Confirmation';
 import StudyInfo2 from './Components/Study-Info/StudyInfo2';
 import StudyInfo3 from './Components/Study-Info/StudyInfo3';
 import StudyInfo4 from './Components/Study-Info/StudyInfo4';
-import StudyInfoThematicForgotten from './Components/Study-Info/StudyInfoThematicForgotten';
 import ProlificIDEntry from './Components/Study-Info/ProlificIDEntry';
 import Navbar from './Components/Navbar';
 import './App.css';
@@ -25,16 +24,17 @@ import Parse from "parse";
 //const PARSE_JAVASCRIPT_KEY = "AXphTNbNhIt6mb9NK5xa2I5SKZ0UwxyBl3aAAH1u";
 
 Parse.initialize(
-  "n8mNDsedLNQgBQQ00wGYASqJ3RONsEM18BfXTkBb", // Application ID
-  "MS3craonsJvGMNjx1hnWmR50scge1Izu7kd4JXj2"  // JavaScript Key
+  "OiOghKxiBPUSe78cR4Fko1IubDCyfYEvruFTVZ00", // Application ID
+  "vj4FwEaFfqtmE3akNgPKz0AcdIWnRWt9LR045E4d"  // JavaScript Key
 );
 Parse.serverURL = "https://parseapi.back4app.com/";
 //Parse.serverURL = PARSE_HOST_URL;
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [, setIsLoggedIn] = useState(false);
   const location = useLocation();
-  const hideNavbarOn = ["/", "/studyinfo1", "/studyinfo2", "/studyinfo3", "/studyinfo4", "/studyinfopasswordforgotten", "/studyinfothematicforgotten", "/prolificid", "/consent", "/consent2", "/studyinfo2-1"];
+  const hideNavbarOn = ["/", "/studyinfo1", "/studyinfo2", "/studyinfo3", "/studyinfo4", "/studyinfopasswordforgotten", "/prolificid", "/consent", "/consent2"];
+  const showUserIconOn = ["/voting", "/confirmation"];
   const [userSelectedYes, setUserSelectedYes] = useState(false);
   const [hasReachedStudyInfo2, setHasReachedStudyInfo2] = useState(false); // Track if user reached studyinfo2
 
@@ -64,7 +64,7 @@ function App() {
   return (
     <>
       {!hideNavbarOn.includes(location.pathname) && (
-        <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn}/>
+        <Navbar showUserIcon={showUserIconOn.includes(location.pathname)} />
       )}
 
       <VoteContext.Provider value={{ userSelectedYes, setUserSelectedYes, selectedImage, setSelectedImage, selectedImageName, setSelectedImageName, selectedImageIndex, setSelectedImageIndex }}>
@@ -76,7 +76,6 @@ function App() {
           <Route path="/studyinfo2" element={<StudyInfo2 />} />
           <Route path="/studyinfo3" element={<StudyInfo3 />} />
           <Route path="/studyinfo4" element={<StudyInfo4 />} />
-          <Route path="/studyinfo2-1" element={<StudyInfoThematicForgotten />} />
           <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} />
           <Route path="/voting" element={<Voting />} />
            <Route path="/confirmation" element={

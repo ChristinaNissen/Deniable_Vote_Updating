@@ -5,7 +5,7 @@ import "./Welcome.css";
 import votingIllustration800 from "../Assets/chair-800.jpg";
 import votingIllustration1200 from "../Assets/chair-1200.jpg";
 import overviewImg from "../Assets/VotingProcess_Overview.png";
-import { incrementVideoInteractionCounter } from "../API/Voter";
+import { incrementVideoInteractionCounter, setStartTimeFirstPhase } from "../API/Voter";
 
 const infoData = [
 	{
@@ -35,6 +35,17 @@ const Welcome = () => {
 
 	useEffect(() => {
 		window.scrollTo(0, 0);
+
+		const startPhase = async () => {
+			try {
+				await setStartTimeFirstPhase();
+				// await setStartTimeSecondPhase();
+			} catch (error) {
+				console.error("Failed to set start time for first phase:", error);
+			}
+		};
+
+		startPhase();
 	}, []);
 
 	const handleLoadHowToVoteVideo = async () => {
@@ -95,7 +106,10 @@ const Welcome = () => {
 					<div className="info-list">
 						<h2 className="before-vote-heading">How to vote online</h2>
 						<p className="welcome-process-description">
-							The voting process consists of several steps. First, you will log in to the system with the passwords you have received. You will then proceed to cast your vote for your preferred candidate. After your vote has been submitted, you will receive a confirmation for the ballot you have just cast.
+							<span className="welcome-process-intro-lead">
+								This voting system is designed to allow voters to update their vote during the election.
+							</span>
+							The voting process consists of several steps. First, you will log in to the system with the credentials you have received. You will then proceed to cast your vote for your preferred candidate. After your vote has been submitted, you will receive a confirmation for the ballot you have just cast. You can update your vote online until the end of the election, and only your last online vote counts. If you vote at a physical polling station, your in-person vote is counted in the final results. 
 						</p>
 					<div className="info-item overview-image-container">
 						<img src={overviewImg} alt="Voting process overview" className="overview-image" />
@@ -103,7 +117,7 @@ const Welcome = () => {
 					<ul className="voting-steps-mobile">
 						<li>
 						<strong>Login</strong>
-							<div>Access the system with your passwords</div>
+							<div>Access the system with your credentials</div>
 						</li>
 						<li>
 						<strong>Voting</strong>

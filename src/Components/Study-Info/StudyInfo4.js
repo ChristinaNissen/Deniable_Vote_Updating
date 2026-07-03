@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getUserID, logoutVoter } from "../../API/Voter";
+import { getUserID, logoutVoter, setSessionEnd } from "../../API/Voter";
 import "./study-info.css";
 
 const StudyInfo4 = () => {
@@ -124,6 +124,7 @@ const StudyInfo4 = () => {
                   className="study-button"
                   onClick={async () => {
                     setShowConfirmModal(false);
+                    await setSessionEnd();
                     await logoutVoter();
                     window.location.href =
                       "https://www.survey-xact.dk/LinkCollector?key=T5JG3UXLJ215&condition=1.0&longvarnames=";

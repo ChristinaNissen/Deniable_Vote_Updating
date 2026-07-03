@@ -16,7 +16,8 @@ function Confirmation({ setIsLoggedIn }) {
 
   const handleLogout = async () => {
        try {
-          await setEndTimeFirstPhase();
+         await setEndTimeFirstPhase();
+         //await setEndTimeSecondPhase();
          navigate("/studyinfo2");
        } catch (error) {
          console.error("Error during logout:", error);

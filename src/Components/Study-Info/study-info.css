@@ -122,6 +122,13 @@
 .study-text-input {
   padding: 12px;
   font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.study-text-input:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 1.5px #1976d2;
 }
 
 .study-text-input::placeholder {
@@ -766,7 +773,7 @@
   }
 
   .prolific-id-confirm-modal p {
-    text-align: left;
+    text-align: center;
   }
 }
 .study-credentials-box {
