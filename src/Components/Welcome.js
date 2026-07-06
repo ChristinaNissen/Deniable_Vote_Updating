@@ -31,7 +31,6 @@ const infoData = [
 const Welcome = () => {
 	const navigate = useNavigate();
 	const [isHowToVoteVideoLoaded, setIsHowToVoteVideoLoaded] = useState(false);
-	const [isCoercionVideoLoaded, setIsCoercionVideoLoaded] = useState(false);
 
 	useEffect(() => {
 		window.scrollTo(0, 0);
@@ -57,28 +56,11 @@ const Welcome = () => {
 		setIsHowToVoteVideoLoaded(true);
 	};
 
-	const handleLoadCoercionVideo = async () => {
-		try {
-			await incrementVideoInteractionCounter("coercion");
-		} catch (error) {
-			console.error("Failed to increment coercion video count:", error);
-		}
-		setIsCoercionVideoLoaded(true);
-	};
-
 	const handleHowToVoteYoutubeClick = async () => {
 		try {
 			await incrementVideoInteractionCounter("howToVote");
 		} catch (error) {
 			console.error("Failed to increment how-to-vote YouTube click count:", error);
-		}
-	};
-
-	const handleCoercionYoutubeClick = async () => {
-		try {
-			await incrementVideoInteractionCounter("coercion");
-		} catch (error) {
-			console.error("Failed to increment coercion YouTube click count:", error);
 		}
 	};
 
@@ -133,7 +115,7 @@ const Welcome = () => {
 						<div className="coercion-video-frame">
 							{isHowToVoteVideoLoaded ? (
 								<iframe
-									src="https://www.youtube.com/embed/QScTyJwVqG0?autoplay=1"
+								src="https://www.youtube.com/embed/OjO2hL02Gsc?autoplay=1"
 									title="Instruction video on how to vote online"
 									loading="lazy"
 									allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -147,7 +129,7 @@ const Welcome = () => {
 									aria-label="Play how to vote online video"
 								>
 									<img
-										src="https://img.youtube.com/vi/QScTyJwVqG0/maxresdefault.jpg"
+									src="https://img.youtube.com/vi/OjO2hL02Gsc/maxresdefault.jpg"
 										alt="Preview of how to vote online video"
 										className="video-launch-thumbnail"
 									/>
@@ -160,51 +142,9 @@ const Welcome = () => {
 						</div>
 						<p className="coercion-video-help">
 							If the video does not load, open it directly on
-							<a href="https://www.youtube.com/watch?v=QScTyJwVqG0" target="_blank" rel="noreferrer" onClick={handleHowToVoteYoutubeClick}> YouTube</a>.
+							<a href="https://www.youtube.com/watch?v=OjO2hL02Gsc" target="_blank" rel="noreferrer" onClick={handleHowToVoteYoutubeClick}> YouTube</a>.
 						</p>
 					</div>
-					<details className="optional-video-accordion">
-						<summary className="optional-video-summary">
-							<span>Optional safety guidance: How to avoid coercion</span>
-							<span className="optional-video-toggle" aria-hidden="true" />
-						</summary>
-						<div className="optional-video-content">
-							<div className="coercion-video-block">
-								<div className="coercion-video-frame">
-									{isCoercionVideoLoaded ? (
-										<iframe
-											src="https://www.youtube.com/embed/h-zbqLmdkKI?autoplay=1"
-											title="Instruction video on avoiding coercion"
-											loading="lazy"
-											allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-											allowFullScreen
-										/>
-									) : (
-										<button
-											type="button"
-											className="video-launch-button"
-											onClick={handleLoadCoercionVideo}
-											aria-label="Play how to avoid coercion video"
-										>
-											<img
-												src="https://img.youtube.com/vi/h-zbqLmdkKI/maxresdefault.jpg"
-												alt="Preview of how to avoid coercion video"
-												className="video-launch-thumbnail"
-											/>
-											<span className="video-launch-overlay">
-												<span className="video-launch-play-icon" aria-hidden="true">▶</span>
-												<span className="video-launch-label">Click to play video</span>
-											</span>
-										</button>
-									)}
-								</div>
-								<p className="coercion-video-help">
-									If the video does not load, open it directly on
-									<a href="https://www.youtube.com/watch?v=h-zbqLmdkKI" target="_blank" rel="noreferrer" onClick={handleCoercionYoutubeClick}> YouTube</a>.
-								</p>
-							</div>
-						</div>
-					</details>
 					</div>
 				</section>
 
