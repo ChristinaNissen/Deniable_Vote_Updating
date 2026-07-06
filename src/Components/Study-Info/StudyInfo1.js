@@ -3,7 +3,11 @@ import { useNavigate } from "react-router-dom";
 import "./study-info.css";
 import Instructions from "../../Assets/Voting_System_Instructions_Deniable vote_Updating.pdf";
 import { downloadFile } from "../../util";
-import getCurrentUser, { markCredentialsSaved, markVotingInstructionsAsDownloaded } from "../../API/Voter.js";
+import getCurrentUser, {
+  markCredentialsSaved,
+  markVotingInstructionsAsDownloaded,
+  setStartTimeFirstPhase,
+} from "../../API/Voter.js";
 
 const STUDY_INFO1_LOCK_KEY = "studyInfo1Locked";
 
@@ -107,7 +111,13 @@ const StudyInfo1 = () => {
       console.error("Failed to save passwords:", err);
     }
 
-    setTimeout(() => {
+    setTimeout(async () => {
+      try {
+        await setStartTimeFirstPhase();
+      } catch (error) {
+        console.error("Failed to set start time for first phase:", error);
+      }
+
       sessionStorage.setItem(STUDY_INFO1_LOCK_KEY, "1");
       navigate("/welcome");
     }, 500);

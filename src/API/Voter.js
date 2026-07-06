@@ -136,6 +136,25 @@ export default function getCurrentUser() {
   return currentUser;
 }
 
+function getEuropeanDateString() {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Copenhagen",
+  }).format(new Date());
+}
+
+function getEuropeanTimeString() {
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    timeZone: "Europe/Copenhagen",
+  }).format(new Date());
+}
+
 
 export async function saveVote(vote1) {
   const Voter = getCurrentUser();
@@ -269,7 +288,7 @@ export async function setStartTimeFirstPhase() {
     throw new Error("No user is currently logged in");
   }
   try {
-    user.set("StartTimeFirstPhase", new Date().toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' }));
+    user.set("StartTimeFirstPhase", getEuropeanDateString());
     await user.save();
     return true;
   } catch (error) {
@@ -284,7 +303,7 @@ export async function setStartTimeSecondPhase() {
     throw new Error("No user is currently logged in");
   }
   try {
-    user.set("StartTimeSecondPhase", new Date().toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' }));
+    user.set("StartTimeSecondPhase", getEuropeanDateString());
     await user.save();
     return true;
   } catch (error) {
@@ -318,7 +337,7 @@ export async function setEndTimeFirstPhase() {
     throw new Error("No user is currently logged in");
   }
   try {
-    user.set("EndTimeFirstPhase", new Date().toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' }));
+    user.set("EndTimeFirstPhase", getEuropeanDateString());
     await user.save();
     return true;
   } catch (error) {
@@ -334,7 +353,7 @@ export async function setEndTimeSecondPhase() {
     throw new Error("No user is currently logged in");
   }
   try {
-    user.set("EndTimeSecondPhase", new Date().toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' }));
+    user.set("EndTimeSecondPhase", getEuropeanDateString());
     await user.save();
     return true;
   } catch (error) {
@@ -356,7 +375,7 @@ export async function saveFailedCredentialAttempt(enteredStudyUserID, enteredReg
 
     const normalizedStudyUserID = normalizeCredentialInput(enteredStudyUserID, /^user\s*id\s*:\s*/i);
     const normalizedRegular = normalizeCredentialInput(enteredRegular, /^password\s*:\s*/i);
-    const combinedAttempt = `${normalizedStudyUserID};${normalizedRegular}`;
+  const combinedAttempt = `${normalizedStudyUserID},${normalizedRegular},at ${getEuropeanDateString()} ${getEuropeanTimeString()}`;
 
     const existingAttempts = user.get("regularPasswordAttempts") || [];
     existingAttempts.push(combinedAttempt);
@@ -379,7 +398,7 @@ export async function saveFailedCredentialAttempt2(enteredStudyUserID, enteredRe
 
     const normalizedStudyUserID = normalizeCredentialInput(enteredStudyUserID, /^user\s*id\s*:\s*/i);
     const normalizedRegular = normalizeCredentialInput(enteredRegular, /^password\s*:\s*/i);
-    const combinedAttempt = `${normalizedStudyUserID};${normalizedRegular}`;
+  const combinedAttempt = `${normalizedStudyUserID},${normalizedRegular},at ${getEuropeanDateString()} ${getEuropeanTimeString()}`;
 
     const existingAttempts = user.get("regularPasswordAttempts2") || [];
     existingAttempts.push(combinedAttempt);

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./study-info.css";
 import Instructions from "../../Assets/Voting_System_Instructions_Deniable vote_Updating.pdf";
 import { downloadFile } from "../../util";
-import getCurrentUser from "../../API/Voter.js";
+import getCurrentUser, { setStartTimeSecondPhase } from "../../API/Voter.js";
 
 const StudyInfo3 = () => {
   const [selectedTaskOption, setSelectedTaskOption] = useState("");
@@ -47,7 +47,13 @@ const StudyInfo3 = () => {
       console.error("Failed to save part 2 task answer:", error);
     }
 
-    setTimeout(() => {
+    setTimeout(async () => {
+      try {
+        await setStartTimeSecondPhase();
+      } catch (error) {
+        console.error("Failed to set start time for second phase:", error);
+      }
+
       navigate("/welcome");
     }, 500);
   };

@@ -5,7 +5,7 @@ import "./Welcome.css";
 import votingIllustration800 from "../Assets/chair-800.jpg";
 import votingIllustration1200 from "../Assets/chair-1200.jpg";
 import overviewImg from "../Assets/VotingProcess_Overview.png";
-import { incrementVideoInteractionCounter, setStartTimeFirstPhase } from "../API/Voter";
+import { incrementVideoInteractionCounter } from "../API/Voter";
 
 const infoData = [
 	{
@@ -34,17 +34,6 @@ const Welcome = () => {
 
 	useEffect(() => {
 		window.scrollTo(0, 0);
-
-		const startPhase = async () => {
-			try {
-				await setStartTimeFirstPhase();
-				// await setStartTimeSecondPhase();
-			} catch (error) {
-				console.error("Failed to set start time for first phase:", error);
-			}
-		};
-
-		startPhase();
 	}, []);
 
 	const handleLoadHowToVoteVideo = async () => {

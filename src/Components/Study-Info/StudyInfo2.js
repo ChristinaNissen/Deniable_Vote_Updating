@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getUserID, logoutVoter, setSessionEnd } from "../../API/Voter";
+import { getUserID, logoutVoter, setEndTimeFirstPhase, setSessionEnd } from "../../API/Voter";
 import "./study-info.css";
 
 const StudyInfo2 = () => {
@@ -25,6 +25,18 @@ const StudyInfo2 = () => {
     };
   }, []);
 
+
+  useEffect(() => {
+    const setEndTime = async () => {
+      try {
+        await setEndTimeFirstPhase();
+      } catch (error) {
+        console.error("Failed to set end time for first phase:", error);
+      }
+    };
+
+    setEndTime();
+  }, []);
 
   useEffect(() => {
     const fetchUserID = async () => {
