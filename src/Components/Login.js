@@ -104,16 +104,20 @@ const Login = ({ setIsLoggedIn }) => {
           Please enter your details below to access the online voting system.
         </div>
         <div className="login-card">
-          <form onSubmit={handleSubmit} className="login-form">
+          <form onSubmit={handleSubmit} className="login-form" autoComplete="off">
             <label htmlFor="userID">User ID</label>
             <input
               id="userID"
+              name="no-autofill-userid"
               type="text"
               placeholder="Enter user ID"
               value={userID}
               onChange={(e) => setUserID(e.target.value)}
               className="login-input"
-              autoComplete="username"
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
             />
             {userIDError && <div className="login-error">{userIDError}</div>}
 
@@ -121,12 +125,13 @@ const Login = ({ setIsLoggedIn }) => {
             <div className="password-input-wrapper">
             <input
               id="password"
+              name="no-autofill-password"
               className="login-input"
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
-              autoComplete="current-password"
+              autoComplete="new-password"
             />
             <span
               className="password-toggle"
